@@ -1,0 +1,49 @@
+syntax = "proto3";
+package category;
+option go_package = "category-service/genproto/category";
+
+import "google/protobuf/empty.proto";
+
+service CategoryService {
+  rpc CreateThreadCategory (CategoryInput) returns (CategoryResponse);
+  rpc ListThreadCategories (google.protobuf.Empty) returns (CategoryList);
+  rpc UpdateThreadCategory (UpdateCategoryInput) returns (CategoryResponse);
+  rpc DeleteThreadCategory (CategoryId) returns (CategoryResponse);
+
+  rpc CreateCommunityCategory (CategoryInput) returns (CategoryResponse);
+  rpc ListCommunityCategories (google.protobuf.Empty) returns (CategoryList);
+  rpc UpdateCommunityCategory (UpdateCategoryInput) returns (CategoryResponse);
+  rpc DeleteCommunityCategory (CategoryId) returns (CategoryResponse);
+}
+
+// 🧾 Reusable Message Types
+
+message CategoryInput {
+  string name = 1;
+  string description = 2;
+}
+
+message UpdateCategoryInput {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message CategoryResponse {
+  string id = 1;
+  string message = 2;
+}
+
+message Category {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message CategoryList {
+  repeated Category categories = 1;
+}
+
+message CategoryId {
+  string id = 1;
+}

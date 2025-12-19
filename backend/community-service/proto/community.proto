@@ -1,0 +1,163 @@
+syntax = "proto3";
+
+package community;
+
+option go_package = "github.com/aydotcom/community-service/genproto/community";
+
+import "google/protobuf/empty.proto";
+
+message Community {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  string logo_url = 4;
+  string banner_url = 5;
+  repeated string categories = 6;
+  string rules = 7;
+  int64 creator_id = 8;
+  string created_at = 9;
+  bool is_approved = 10;
+}
+
+message CommunityId {
+  int64 id = 1;
+}
+
+message UserId {
+  int64 id = 1;
+}
+
+message PaginationRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message CommunityResponse {
+  Community community = 1;
+}
+
+message CommunitiesResponse {
+  repeated Community communities = 1;
+}
+
+message CreateCommunityRequest {
+  string name = 1;
+  string description = 2;
+  string logo_url = 3;
+  string banner_url = 4;
+  repeated string categories = 5;
+  string rules = 6;
+  int64 creator_id = 7;
+}
+
+message ApproveCommunityRequest {
+  int64 community_id = 1;
+}
+
+message RejectCommunityRequest {
+  int64 community_id = 1;
+  string reason = 2;
+}
+
+message JoinCommunityRequest {
+  int64 user_id = 1;
+  int64 community_id = 2;
+}
+
+message JoinDecisionRequest {
+  int64 user_id = 1;
+  int64 community_id = 2;
+}
+
+message UserCommunityId {
+  int64 user_id = 1;
+  int64 community_id = 2;
+}
+
+message Member {
+  int64 user_id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_picture = 4;
+  string role = 5; // "owner", "moderator", "member"
+  string joined_at = 6; // (optional, for display/history)
+}
+
+message CommunityMembersResponse {
+  repeated Member members = 1;
+  repeated Member moderators = 2;
+}
+
+message JoinRequest {
+  int64 user_id = 1;
+  string name = 2;
+  string username = 3;
+}
+
+message JoinRequestsResponse {
+  repeated JoinRequest requests = 1;
+}
+
+message SearchRequest {
+  string query = 1;
+  repeated string categories = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message Category {
+  int64 id = 1;
+  string name = 2;
+}
+
+message CategoryId {
+  int64 id = 1;
+}
+
+message CategoryRequest {
+  string name = 1;
+}
+
+message CategoryUpdateRequest {
+  int64 id = 1;
+  string name = 2;
+}
+
+message CategoryResponse {
+  Category category = 1;
+}
+
+message CategoriesResponse {
+  repeated Category categories = 1;
+}
+
+service CommunityService {
+  // Community creation and approval
+  rpc CreateCommunity(CreateCommunityRequest) returns (CommunityResponse);
+  rpc ApproveCommunity(ApproveCommunityRequest) returns (google.protobuf.Empty);
+  rpc RejectCommunity(RejectCommunityRequest) returns (google.protobuf.Empty);
+
+  // Community discovery
+  rpc GetUserCommunities(UserId) returns (CommunitiesResponse);
+  rpc GetAvailableCommunities(PaginationRequest) returns (CommunitiesResponse);
+  rpc GetPendingCommunities(google.protobuf.Empty) returns (CommunitiesResponse);
+  rpc GetCommunityDetail(CommunityId) returns (CommunityResponse);
+  rpc SearchCommunities(SearchRequest) returns (CommunitiesResponse);
+
+  // Join requests and member management
+  rpc RequestToJoinCommunity(JoinCommunityRequest) returns (google.protobuf.Empty);
+  rpc GetJoinRequests(CommunityId) returns (JoinRequestsResponse);
+  rpc AcceptJoinRequest(JoinDecisionRequest) returns (google.protobuf.Empty);
+  rpc RejectJoinRequest(JoinDecisionRequest) returns (google.protobuf.Empty);
+  rpc PromoteToModerator(UserCommunityId) returns (google.protobuf.Empty);
+  rpc DemoteModerator(UserCommunityId) returns (google.protobuf.Empty);
+  rpc GetCommunityMembers(CommunityId) returns (CommunityMembersResponse);
+
+  // Category management
+  rpc CreateCategory(CategoryRequest) returns (CategoryResponse);
+  rpc UpdateCategory(CategoryUpdateRequest) returns (google.protobuf.Empty);
+  rpc DeleteCategory(CategoryId) returns (google.protobuf.Empty);
+  rpc GetCategories(google.protobuf.Empty) returns (CategoriesResponse);
+
+  rpc GetPendingCommunitiesForUser(UserId) returns (CommunitiesResponse);
+}

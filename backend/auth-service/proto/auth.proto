@@ -1,0 +1,412 @@
+syntax = "proto3";
+
+package auth;
+
+option go_package = "auth-service/genproto/auth";
+import "google/protobuf/empty.proto";
+
+service AuthService {
+  rpc Register (RegisterRequest) returns (RegisterResponse);
+  rpc Login (LoginRequest) returns (LoginResponse);
+  rpc VerifyCode (VerifyCodeRequest) returns (VerifyCodeResponse);
+  rpc SendVerificationCode (SendVerificationCodeRequest) returns (SendVerificationCodeResponse);
+  rpc GenerateCaptcha (google.protobuf.Empty) returns (CaptchaResponse);
+  rpc VerifyCaptcha (CaptchaVerifyRequest) returns (CaptchaVerifyResponse);
+  rpc GetMyProfile(google.protobuf.Empty) returns (User);
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+  rpc ListAllUsers (google.protobuf.Empty) returns (ListUsersResponse);
+  rpc ToggleUserBan (ToggleUserBanRequest) returns (ToggleUserBanResponse);
+  rpc SubmitPremiumRequest (PremiumRequestInput) returns (PremiumRequestResponse);
+  rpc ListPremiumRequests (google.protobuf.Empty) returns (PremiumRequestList);
+  rpc UpdatePremiumRequestStatus (UpdatePremiumStatusInput) returns (PremiumRequestResponse);
+  rpc GetUserByUsername(GetUserRequest) returns (User);
+  rpc FollowUser(FollowRequest) returns (FollowResponse);
+  rpc UnfollowUser(UnfollowRequest) returns (UnfollowResponse);
+  rpc CheckFollow(CheckFollowRequest) returns (CheckFollowResponse);
+  rpc CountFollowers(CountFollowersRequest) returns (CountFollowersResponse);
+  rpc SubmitUserReport(SubmitUserReportRequest) returns (UserReportResponse);
+  rpc UpdateUserReportStatus(UpdateUserReportStatusRequest) returns (UserReportResponse);
+  rpc ListUserReports(google.protobuf.Empty) returns (ListUserReportsResponse);
+  rpc SendNewsletter(NewsletterRequest) returns (NewsletterResponse);
+  rpc ListNewsletterSubscribers(google.protobuf.Empty) returns (ListUsersResponse);
+  rpc InitiatePasswordReset(InitiatePasswordResetRequest) returns (InitiatePasswordResetResponse);
+  rpc VerifySecurityAnswer(VerifySecurityAnswerRequest) returns (VerifySecurityAnswerResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc LoginWithGoogle(LoginWithGoogleRequest) returns (LoginResponse);
+  rpc GetUsersById (GetUsersByIdRequest) returns (GetUsersByIdResponse);
+  rpc BlockUser(BlockUserRequest) returns (BlockUserResponse);
+  rpc UnblockUser(UnblockUserRequest) returns (UnblockUserResponse);
+  rpc GetBlockedUsers(GetBlockedUsersRequest) returns (GetBlockedUsersResponse);
+  rpc CheckBlockStatus(CheckBlockStatusRequest) returns (CheckBlockStatusResponse);
+}
+
+message CheckBlockStatusRequest {
+  string user_id_1 = 1;
+  string user_id_2 = 2;
+}
+
+message CheckBlockStatusResponse {
+  bool is_blocked = 1;
+  bool user1_blocked_user2 = 2;
+  bool user2_blocked_user1 = 3;
+}
+
+// Block User Messages
+message BlockUserRequest {
+  string blocker_user_id = 1;
+  string blocked_user_id = 2;
+  string reason = 3; // optional
+}
+
+message BlockUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnblockUserRequest {
+  string blocker_user_id = 1;
+  string blocked_user_id = 2;
+}
+
+message UnblockUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetBlockedUsersRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message BlockedUser {
+  string user_id = 1;
+  string username = 2;
+  string name = 3;
+  string profile_picture_url = 4;
+  string blocked_at = 5;
+  string reason = 6;
+}
+
+message GetBlockedUsersResponse {
+  repeated BlockedUser blocked_users = 1;
+  int32 total_count = 2;
+  bool success = 3;
+  string message = 4;
+}
+
+message GetUsersByIdRequest {
+  repeated int32 user_ids = 1;
+}
+
+message GetUsersByIdResponse {
+  repeated UserSummary users = 1;
+}
+
+message LoginWithGoogleRequest {
+  string id_token = 1; // ID Token dari Google yang dikirim frontend
+}
+// Tambahkan message types baru di bawah
+message InitiatePasswordResetRequest {
+  string email = 1;
+}
+
+message InitiatePasswordResetResponse {
+  string security_question = 1;
+  // string user_id = 2; // Opsional: untuk identifikasi di langkah selanjutnya jika diperlukan
+}
+
+message VerifySecurityAnswerRequest {
+  string email = 1;
+  string security_answer = 2;
+}
+
+message VerifySecurityAnswerResponse {
+  bool success = 1;
+  string message = 2;
+  // string reset_token = 3; // Opsional: token sementara untuk otorisasi reset password
+}
+
+message ResetPasswordRequest {
+  string email = 1; // Atau bisa menggunakan reset_token dari langkah sebelumnya
+  string new_password = 2;
+  string confirm_password = 3; // Frontend bisa melakukan validasi ini, tapi backend juga baiknya cek
+}
+
+message ResetPasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message NewsletterRequest {
+  string subject = 1;
+  string content = 2;
+}
+
+message NewsletterResponse {
+  string message = 1;
+}
+
+
+enum ReportStatus {
+  REPORT_PENDING = 0;
+  REPORT_APPROVED = 1;
+  REPORT_REJECTED = 2;
+}
+
+message SubmitUserReportRequest {
+  int32 reporter_user_id = 1;
+  int32 reported_user_id = 2;
+  string reason = 3;
+}
+
+message UserReportResponse {
+  string message = 1;
+}
+
+message UpdateUserReportStatusRequest {
+  string report_id = 1;
+  ReportStatus status = 2;
+}
+
+message ListUserReportsResponse {
+  repeated UserReport reports = 1;
+}
+
+message UserReport {
+  string id = 1;
+  int32 reporter_user_id = 2;
+  string reporter_username = 3;
+  int32 reported_user_id = 4;
+  string reported_username = 5;
+  string reason = 6;
+  ReportStatus status = 7;
+  string created_at = 8;
+}
+
+message CountFollowersRequest {
+  int32 user_id = 1;
+}
+
+message CountFollowersResponse {
+  int32 follower_count = 1;
+  int32 following_count = 2;
+}
+
+message CheckFollowRequest {
+  int32 follower_id = 1;
+  int32 following_id = 2;
+}
+
+message CheckFollowResponse {
+  bool is_following = 1;
+}
+
+message FollowRequest {
+  int32 follower_id = 1;
+  int32 following_id = 2;
+}
+
+message FollowResponse {
+  string message = 1;
+}
+
+message UnfollowRequest {
+  int32 follower_id = 1;
+  int32 following_id = 2;
+}
+
+message UnfollowResponse {
+  string message = 1;
+}
+
+message GetUserRequest {
+  string username = 1;
+}
+
+enum PremiumStatus {
+  PENDING = 0;
+  APPROVED = 1;
+  REJECTED = 2;
+}
+
+message PremiumRequestInput {
+  int32 user_id = 1;
+  string national_id = 2;
+  string reason = 3;
+  string photo_url = 4;
+}
+
+message UpdatePremiumStatusInput {
+  string request_id = 1;
+  PremiumStatus status = 2;
+}
+
+message PremiumRequest {
+  string id = 1;
+  int32 user_id = 2;
+  string user_name = 3;
+  string user_email = 4;
+  string national_id = 5;
+  string reason = 6;
+  string photo_url = 7;
+  PremiumStatus status = 8;
+  string created_at = 9;
+}
+
+message PremiumRequestResponse {
+  string message = 1;
+}
+
+message PremiumRequestList {
+  repeated PremiumRequest requests = 1;
+}
+
+
+message ListUsersResponse {
+  repeated UserForAdmin users = 1;
+}
+
+message UserForAdmin {
+  string id = 1;
+  string name = 2;
+  string email = 3;
+  string username = 4;
+  bool is_banned = 5;
+  bool subscribe_newsletter = 6; // ✅ tambahkan ini
+}
+
+message ToggleUserBanRequest {
+  string user_id = 1;
+  bool banned = 2;
+}
+
+message ToggleUserBanResponse {
+  string message = 1;
+  bool banned = 2;
+}
+message SearchUsersRequest {
+  string query = 1;
+}
+
+message SearchUsersResponse {
+  repeated UserSummary users = 1;
+}
+
+message UserSummary {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_picture_url = 4;
+  int32 follower_count = 5; // <--- TAMBAH INI
+}
+
+message UpdateProfileRequest {
+  string name = 1;
+  string username = 2;
+  string email = 3;
+  optional string password = 4;             // Ini untuk password BARU
+  string gender = 5;
+  string date_of_birth = 6;
+  string bio = 7;
+  string security_question = 8;
+  string security_answer = 9;
+  bool subscribe_newsletter = 10;
+  string profile_picture_url = 11;
+  string banner_url = 12;
+  optional string current_password = 13; // Password LAMA/SAAT INI
+  bool is_private = 14; // ← TAMBAH ini untuk update privacy m
+}
+
+message UpdateProfileResponse {
+  string message = 1;
+  bool email_changed_requires_relogin = 2; // <-- FIELD BARU DITAMBAHKAN
+}
+
+message User {
+  string id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string gender = 5;
+  string date_of_birth = 6;
+  string profile_picture_url = 7;
+  string banner_url = 8;
+  string security_question = 9;
+  bool subscribe_newsletter = 10;
+  string bio = 11;
+  string joined_at = 12;
+  string role = 13; // ✅ tambahkan ini!
+  bool is_banned = 14; // ✅ tambahkan ini
+  bool is_verified = 15;   // baru
+  int32 following_count = 16;
+  int32 follower_count = 17;
+  bool is_private = 18; // tambah field ini aja
+}
+
+message RegisterRequest {
+  string username = 1;
+  string name = 2;
+  string email = 3;
+  string password = 4;
+  string gender = 5;
+  string date_of_birth = 6;
+  string profile_picture_url = 7;
+  string banner_url = 8;
+  string security_question = 9;
+  string security_answer = 10;
+  bool subscribe_newsletter = 11;
+  bool is_private = 12; // optional, default false
+
+}
+
+message RegisterResponse {
+  string message = 1;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  string message = 3;
+  User user = 4; // ⬅️ semua data di sini
+}
+
+message VerifyCodeRequest {
+  string email = 1;
+  string code = 2;
+}
+
+message VerifyCodeResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message SendVerificationCodeRequest {
+  string email = 1;
+}
+
+message SendVerificationCodeResponse {
+  string message = 1;
+}
+
+message CaptchaResponse {
+  string captcha_id = 1;
+  string image_base64 = 2;
+}
+
+message CaptchaVerifyRequest {
+  string captcha_id = 1;
+  string value = 2;
+}
+
+message CaptchaVerifyResponse {
+  bool success = 1;
+  string message = 2;
+}
+

@@ -1,0 +1,309 @@
+basePath: /
+definitions:
+  main.ErrorResponse:
+    properties:
+      error:
+        example: Something went wrong
+        type: string
+    type: object
+  main.LoginRequest:
+    properties:
+      email:
+        example: john@example.com
+        type: string
+      password:
+        example: mypassword123
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  main.LoginResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      message:
+        example: Login successful
+        type: string
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      user:
+        $ref: '#/definitions/main.UserProfile'
+    type: object
+  main.MessageResponse:
+    properties:
+      message:
+        example: Operation completed successfully
+        type: string
+    type: object
+  main.UpdateProfileResponse:
+    properties:
+      email_changed_requires_relogin:
+        example: false
+        type: boolean
+      message:
+        example: Profile updated successfully
+        type: string
+    type: object
+  main.UserProfile:
+    properties:
+      banner_url:
+        example: https://example.com/banner.jpg
+        type: string
+      bio:
+        example: Software developer passionate about technology
+        type: string
+      date_of_birth:
+        example: "1990-01-01"
+        type: string
+      email:
+        example: john@example.com
+        type: string
+      gender:
+        example: male
+        type: string
+      id:
+        example: "123"
+        type: string
+      is_banned:
+        example: false
+        type: boolean
+      is_private:
+        example: false
+        type: boolean
+      is_verified:
+        example: true
+        type: boolean
+      joined_at:
+        example: "2023-01-01T00:00:00Z"
+        type: string
+      name:
+        example: John Doe
+        type: string
+      profile_picture_url:
+        example: https://example.com/avatar.jpg
+        type: string
+      role:
+        example: user
+        type: string
+      subscribe_newsletter:
+        example: true
+        type: boolean
+      username:
+        example: johndoe
+        type: string
+    type: object
+  main.UserProfileResponse:
+    properties:
+      user:
+        $ref: '#/definitions/main.UserProfile'
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@ay.com
+    name: API Support
+    url: http://www.ay.com/support
+  description: API Gateway untuk platform AY.com - Social Media Platform
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: AY.com API Gateway
+  version: "1.0"
+paths:
+  /api/categories/{id}:
+    delete:
+      description: Delete a category by ID (admin only)
+      parameters:
+      - description: Category ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Category deleted successfully
+          schema:
+            $ref: '#/definitions/main.MessageResponse'
+        "400":
+          description: Invalid category ID
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Admin access required
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "404":
+          description: Category not found
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete Category
+      tags:
+      - Categories
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user dengan email dan password
+      parameters:
+      - description: Login credentials
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/main.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful
+          schema:
+            $ref: '#/definitions/main.LoginResponse'
+        "400":
+          description: Invalid request format
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Invalid email or password
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "403":
+          description: Account is banned
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      summary: User Login
+      tags:
+      - Authentication
+  /me:
+    get:
+      description: Mendapatkan informasi profile user yang sedang login
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User profile retrieved successfully
+          schema:
+            $ref: '#/definitions/main.UserProfileResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Current User Profile
+      tags:
+      - User Profile
+  /update-profile:
+    patch:
+      consumes:
+      - multipart/form-data
+      description: Update profile information for current user
+      parameters:
+      - description: Full name
+        in: formData
+        name: name
+        type: string
+      - description: Username (must be unique)
+        in: formData
+        name: username
+        type: string
+      - description: Email address
+        in: formData
+        name: email
+        type: string
+      - description: New password
+        in: formData
+        name: password
+        type: string
+      - description: Current password (required when changing password)
+        in: formData
+        name: current_password
+        type: string
+      - description: Gender (male/female/other)
+        in: formData
+        name: gender
+        type: string
+      - description: Date of birth (YYYY-MM-DD format)
+        in: formData
+        name: date_of_birth
+        type: string
+      - description: User biography
+        in: formData
+        name: bio
+        type: string
+      - description: Profile picture URL
+        in: formData
+        name: profile_picture_url
+        type: string
+      - description: Profile banner URL
+        in: formData
+        name: banner_url
+        type: string
+      - description: Set account as private
+        in: formData
+        name: is_private
+        type: boolean
+      - description: Subscribe to newsletter
+        in: formData
+        name: subscribe_newsletter
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Profile updated successfully
+          schema:
+            $ref: '#/definitions/main.UpdateProfileResponse'
+        "400":
+          description: Invalid request data
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "409":
+          description: Username or email already exists
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/main.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update User Profile
+      tags:
+      - User Profile
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

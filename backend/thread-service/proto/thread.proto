@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package thread;
+option go_package = "thread-service/genproto/thread";
+
+service ThreadService {
+  rpc CreateThread (CreateThreadRequest) returns (Thread);
+  rpc GetThreadById (GetThreadRequest) returns (Thread);
+  rpc ListReplies (GetThreadRequest) returns (ThreadList);
+  rpc ListUserThreads (UserRequest) returns (ThreadList);
+  rpc DeleteThread (DeleteThreadRequest) returns (Thread);
+
+  rpc LikeThread (ThreadActionRequest) returns (Thread);
+  rpc BookmarkThread (ThreadActionRequest) returns (Thread);
+  rpc RepostThread (RepostRequest) returns (Thread);
+}
+
+message CreateThreadRequest {
+  int32 user_id = 1;
+  optional int32 community_id = 2;
+  optional int32 parent_id = 3;
+  optional int32 repost_id = 4;
+  string content = 5;
+  repeated MediaInput media = 6;
+  string reply_permission = 7; // 'everyone', 'following', 'verified'
+  optional string scheduled_at = 8;
+  repeated int32 category_ids = 9;
+  bool is_posted = 10;
+}
+
+message MediaInput {
+  string url = 1;
+  string media_type = 2;
+}
+
+message Thread {
+  int32 id = 1;
+  int32 user_id = 2;
+  optional int32 community_id = 3;
+  optional int32 parent_id = 4;
+  optional int32 repost_id = 5;
+  string content = 6;
+  repeated MediaInput media = 7;
+  string reply_permission = 8;
+  string created_at = 9;
+  bool is_posted = 10;
+  bool is_ad = 11;
+  optional string scheduled_at = 12; // ✅ tambahkan ini
+}
+
+
+message ThreadList {
+  repeated Thread threads = 1;
+}
+
+message GetThreadRequest {
+  int32 id = 1;
+}
+
+message DeleteThreadRequest {
+  int32 thread_id = 1;
+  int32 user_id = 2;
+}
+
+message UserRequest {
+  int32 user_id = 1;
+}
+
+message ThreadActionRequest {
+  int32 thread_id = 1;
+  int32 user_id = 2;
+}
+
+message RepostRequest {
+  int32 thread_id = 1;
+  int32 repost_by = 2;
+}

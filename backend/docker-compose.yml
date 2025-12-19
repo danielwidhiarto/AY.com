@@ -1,0 +1,143 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ay_user
+      POSTGRES_PASSWORD: ay_password
+      POSTGRES_DB: ay_auth_db # default DB saat container pertama kali dibuat
+    ports:
+      - "5432:5432"
+    networks:
+      - backend
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - backend
+    depends_on:
+      - postgres
+
+  auth-service:
+    build:
+      context: ./auth-service
+    container_name: auth-service
+    ports:
+      - "50051:50051"
+    networks:
+      - backend
+    depends_on:
+      - postgres
+
+  category-service:
+    build:
+      context: ./category-service
+    container_name: category-service
+    ports:
+      - "50053:50053"
+    networks:
+      - backend
+    depends_on:
+      - postgres
+
+  community-service:
+    build:
+      context: ./community-service
+    container_name: community-service
+    ports:
+      - "50055:50055"
+    networks:
+      - backend
+    depends_on:
+      - postgres
+
+  thread-service:
+    build:
+      context: ./thread-service
+    container_name: thread-service
+    ports:
+      - "50054:50054"
+    networks:
+      - backend
+    depends_on:
+      - postgres
+
+  chat-service:
+    build:
+      context: ./chat-service
+    container_name: chat-service
+    ports:
+      - "50052:50052"
+    networks:
+      - backend
+    depends_on:
+      - postgres
+  ai-service:
+    build:
+      context: ./ai-service
+    container_name: ai-service
+    ports:
+      - "5001:5000"
+    networks:
+      - backend
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+    depends_on:
+      - auth-service
+      - chat-service
+      - ai-service
+
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: frontend
+  #   ports:
+  #     - "3000:80"
+  #   networks:
+  #     - backend
+  #   depends_on:
+  #     - api-gateway
+
+  redis:
+    image: redis:6
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - backend
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+volumes:
+  pgdata:
+
+networks:
+  backend:
+    driver: bridge
