@@ -5,40 +5,40 @@
 ![Python](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python)
 ![Svelte](https://img.shields.io/badge/Svelte-5.x-FF3E00?logo=svelte)
 
-AY.com adalah platform media sosial modern yang terinspirasi dari X (Twitter), dibangun dengan arsitektur microservices menggunakan teknologi terkini.
+AY.com is a modern social media platform inspired by X (Twitter), built with microservices architecture using cutting-edge technologies.
 
-## 📋 Daftar Isi
+## 📋 Table of Contents
 
-- [Fitur Utama](#-fitur-utama)
-- [Teknologi](#-teknologi)
+- [Key Features](#-key-features)
+- [Technologies](#-technologies)
 - [Microservices](#-microservices)
 - [Prerequisites](#-prerequisites)
-- [Instalasi & Setup](#-instalasi--setup)
-- [Menjalankan Aplikasi](#-menjalankan-aplikasi)
+- [Installation & Setup](#-installation--setup)
+- [Running the Application](#-running-the-application)
 - [API Documentation](#-api-documentation)
-- [Struktur Project](#-struktur-project)
-- [Kontribusi](#-kontribusi)
+- [Project Structure](#-project-structure)
+- [Contributing](#-contributing)
 
-## ✨ Fitur Utama
+## ✨ Key Features
 
-- 🔐 **Autentikasi & Autorisasi** - Register, login, JWT token management
-- 👥 **Community Management** - Buat dan kelola komunitas seperti subreddit/forum
-- 💬 **Chat Real-time** - Komunikasi instant menggunakan WebSocket
-- 📝 **Thread & Posts** - Buat, edit, dan share posts dengan komentar
-- 🏷️ **Category System** - Organisasi konten berdasarkan kategori
-- 🤖 **AI Content Moderation** - Deteksi pesan berbahaya menggunakan ML
-- 🔖 **Bookmark** - Simpan posts favorit
-- 👤 **User Profiles** - Manajemen profil pengguna lengkap
-- 🌙 **Dark/Light Theme** - Tema yang dapat disesuaikan
+- 🔐 **Authentication & Authorization** - Register, login, JWT token management
+- 👥 **Community Management** - Create and manage communities like subreddit/forum
+- 💬 **Real-time Chat** - Instant communication using WebSocket
+- 📝 **Thread & Posts** - Create, edit, and share posts with comments
+- 🏷️ **Category System** - Content organization by categories
+- 🤖 **AI Content Moderation** - Harmful message detection using ML
+- 🔖 **Bookmark** - Save favorite posts
+- 👤 **User Profiles** - Complete user profile management
+- 🌙 **Dark/Light Theme** - Customizable theme
 
-## 🛠 Teknologi
+## 🛠 Technologies
 
 ### Backend
 
-- **Go** - Microservices utama
+- **Go** - Core microservices
 - **gRPC** - Inter-service communication
-- **Python/Flask** - AI Service untuk content moderation
-- **PostgreSQL** - Database utama
+- **Python/Flask** - AI Service for content moderation
+- **PostgreSQL** - Primary database
 - **Redis** - Caching & real-time features
 - **Docker** - Containerization
 - **Protocol Buffers** - Data serialization
@@ -103,14 +103,14 @@ AY.com adalah platform media sosial modern yang terinspirasi dari X (Twitter), d
 
 ## 📦 Prerequisites
 
-Pastikan Anda telah menginstall:
+Make sure you have installed:
 
 - **Docker** (v20.10+) & **Docker Compose** (v2.0+)
-- **Go** (v1.21+) - jika ingin development tanpa Docker
-- **Node.js** (v18+) & **npm** - untuk frontend development
-- **Python** (v3.9+) - untuk AI service development
+- **Go** (v1.21+) - if you want development without Docker
+- **Node.js** (v18+) & **npm** - for frontend development
+- **Python** (v3.9+) - for AI service development
 
-## 🚀 Instalasi & Setup
+## 🚀 Installation & Setup
 
 ### 1. Clone Repository
 
@@ -123,7 +123,7 @@ cd AY.com
 
 #### Backend Services
 
-Buat file `.env` di folder `backend/`:
+Create `.env` file in `backend/` folder:
 
 ```env
 # Database
@@ -145,7 +145,7 @@ AI_SERVICE_URL=http://ai-service:5000
 
 #### Frontend
 
-Buat file `.env` di folder `frontend/`:
+Create `.env` file in `frontend/` folder:
 
 ```env
 VITE_API_URL=http://localhost:8080
@@ -156,14 +156,14 @@ VITE_WS_URL=ws://localhost:8080
 
 ```bash
 cd backend/ai-service
-# Model sudah tersedia di folder model/
-# Jika perlu retrain, jalankan notebook:
+# Model is already available in model/ folder
+# If you need to retrain, run the notebook:
 jupyter notebook AYSentimentAnalysis.ipynb
 ```
 
-## 🏃 Menjalankan Aplikasi
+## 🏃 Running the Application
 
-### Menggunakan Docker Compose (Recommended)
+### Using Docker Compose (Recommended)
 
 #### Backend Services
 
@@ -172,7 +172,7 @@ cd backend
 docker-compose up -d
 ```
 
-Services akan berjalan di:
+Services will run on:
 
 - PostgreSQL: `localhost:5432`
 - PgAdmin: `http://localhost:5050`
@@ -192,9 +192,9 @@ npm install
 npm run dev
 ```
 
-Frontend akan berjalan di: `http://localhost:5173`
+Frontend will run on: `http://localhost:5173`
 
-### Development Mode (Tanpa Docker)
+### Development Mode (Without Docker)
 
 #### Backend Services
 
@@ -245,54 +245,54 @@ go run main.go models.go
 
 ## 📚 API Documentation
 
-Setelah menjalankan API Gateway, akses Swagger documentation di:
+After running API Gateway, access Swagger documentation at:
 
 ```
 http://localhost:8080/swagger/index.html
 ```
 
-### Endpoints Utama
+### Main Endpoints
 
 #### Authentication
 
-- `POST /register` - Register user baru
+- `POST /register` - Register new user
 - `POST /login` - Login user
 - `POST /logout` - Logout user
 - `GET /profile` - Get user profile
 
 #### Communities
 
-- `GET /communities` - List semua communities
-- `POST /communities` - Buat community baru
-- `GET /communities/{id}` - Detail community
+- `GET /communities` - List all communities
+- `POST /communities` - Create new community
+- `GET /communities/{id}` - Get community detail
 - `PUT /communities/{id}` - Update community
-- `DELETE /communities/{id}` - Hapus community
+- `DELETE /communities/{id}` - Delete community
 
 #### Threads
 
 - `GET /threads` - List threads
-- `POST /threads` - Buat thread baru
-- `GET /threads/{id}` - Detail thread
-- `POST /threads/{id}/comments` - Tambah comment
+- `POST /threads` - Create new thread
+- `GET /threads/{id}` - Get thread detail
+- `POST /threads/{id}/comments` - Add comment
 
 #### Chat
 
 - `GET /chats` - List chat rooms
-- `POST /chats` - Buat chat room
+- `POST /chats` - Create chat room
 - `WS /ws/chat` - WebSocket connection
 
 #### AI Moderation
 
 - `POST /ai/predict` - Check harmful content
 
-## 📁 Struktur Project
+## 📁 Project Structure
 
 ```
 AY.com/
 ├── backend/
 │   ├── docker-compose.yml
-│   ├── auth-service/          # Autentikasi & user management
-│   ├── category-service/      # Kategori management
+│   ├── auth-service/          # Authentication & user management
+│   ├── category-service/      # Category management
 │   ├── chat-service/          # Real-time chat
 │   ├── community-service/     # Community features
 │   ├── thread-service/        # Posts & threads
@@ -327,7 +327,7 @@ npm run check
 npm run lint
 ```
 
-## 🔨 Build Production
+## 🔨 Production Build
 
 ### Backend
 
@@ -341,28 +341,28 @@ docker-compose -f docker-compose.prod.yml up -d --build
 ```bash
 cd frontend
 npm run build
-# Output akan ada di folder dist/
+# Output will be in the dist/ folder
 ```
 
-## 🤝 Kontribusi
+## 🤝 Contributing
 
-Kontribusi sangat diterima! Silakan:
+Contributions are welcome! Please:
 
-1. Fork repository ini
-2. Buat branch feature (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push ke branch (`git push origin feature/AmazingFeature`)
-5. Buat Pull Request
+1. Fork this repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Create a Pull Request
 
 ## 📝 License
 
-Project ini dilisensikan di bawah MIT License - lihat file [LICENSE](LICENSE) untuk detail.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 👥 Team
 
 Developed with ❤️ by WEB-ED-242 Team
 
-## 📞 Kontak & Support
+## 📞 Contact & Support
 
 - Email: support@ay.com
 - Website: https://ay.com
@@ -370,4 +370,4 @@ Developed with ❤️ by WEB-ED-242 Team
 ---
 
 **Happy Coding! 🚀**
-"# AY.com" 
+"# AY.com"
